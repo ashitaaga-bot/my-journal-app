@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Celestial Archive ⋆˙⟡ ⋆.˚</title>
+  <style>
+    :root {
+      --glass: rgba(255, 255, 255, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-main: #4a4e69;
+      --accent-gold: #d4af37;
+    }
+
+    body, html {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Georgia', serif;
+      color: var(--text-main);
+      background: linear-gradient(-45deg, #fdfbfb, #ebedee, #f3e8ff, #dbeafe);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .screen { display: none; padding: 40px; min-height: 100vh; box-sizing: border-box; flex-direction: column; align-items: center; }
+    .active { display: flex; }
+
+    h1 { font-weight: 200; font-size: 2.8rem; letter-spacing: 4px; color: #7d7db3; text-shadow: 2px 2px 10px rgba(255,255,255,0.5); }
+
+    /* MONTH BUBBLES */
+    .months-container { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; margin: auto; max-width: 1100px; }
+    .month-bubble {
+      padding: 50px 70px;
+      background: var(--glass);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
+      cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      font-style: italic;
+      font-size: 1.6rem;
+      color: #7d7db3;
+    }
+    .month-bubble:hover { transform: translateY(-15px) scale(1.05); background: rgba(255, 255, 255, 0.7); }
+
+    /* CALENDAR */
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 20px; width: 100%; max-width: 1200px; }
+    .day {
+      aspect-ratio: 1;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      transition: 0.4s;
+      background-size: cover;
+      background-position: center;
+    }
+    .day span { background: rgba(255,255,255,0.6); padding: 5px 12px; border-radius: 15px; color: #7d7db3; }
+
+    /* ENTRY CARD */
+    .entry-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(25px);
+      border-radius: 40px;
+      padding: 50px;
+      width: 95%;
+      max-width: 800px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    /* QUOTE BOX */
+    .daily-fact-box {
+        background: linear-gradient(135deg, #fffaf0 0%, #fff4e0 100%);
+        padding: 25px;
+        border-radius: 25px;
+        margin-bottom: 40px;
+        text-align: center;
+        border: 1px dashed var(--accent-gold);
+    }
+    .fact-text { font-style: italic; color: #b8860b; font-size: 1.15rem; }
+
+    .input-group { position: relative; margin-top: 35px; }
+    label { font-size: 12px; color: #a2a2d0; text-transform: uppercase; letter-spacing: 3px; display: block; margin-bottom: 5px; }
+    
+    textarea {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid rgba(125, 125, 179, 0.2);
+      padding: 10px 40px 10px 0;
+      font-size: 1.3rem;
+      font-family: 'Georgia', serif;
+      outline: none;
+      background: transparent;
+      font-style: italic;
+      color: #5a5a8a;
+      resize: none;
+    }
+
+    /* VOICE BUTTON */
+    .voice-btn {
+      position: absolute;
+      right: 5px;
+      bottom: 12px;
+      cursor: pointer;
+      font-size: 1.3rem;
+      opacity: 0.4;
+      transition: 0.3s;
+    }
+    .voice-btn:hover { opacity: 1; color: var(--accent-gold); transform: scale(1.2); }
+
+    .nav-btn { background: var(--glass); border: 1px solid var(--glass-border); padding: 15px 35px; border-radius: 40px; cursor: pointer; color: #7d7db3; font-style: italic; }
+    .save-btn { width: 100%; margin-top: 50px; background: #dbeafe; font-size: 1.2rem; }
+    
+    .sparkle-divider { text-align: center; color: #b0b0d1; margin: 15px 0; font-size: 1rem; }
+  </style>
+</head>
+<body>
+
+<div class="screen active" id="monthsScreen">
+  <h1>The Archive 𖦹 ☼</h1>
+  <div class="months-container" id="monthsList"></div>
+  <p class="sparkle-divider">⋆˙⟡ ⋆.˚ ⊹₊⟡ ⋆</p>
+</div>
+
+<div class="screen" id="calendarScreen">
+  <button class="nav-btn" onclick="showScreen('monthsScreen')">← Back to Universe</button>
+  <h1 id="monthTitle"></h1>
+  <div class="calendar" id="calendar"></div>
+</div>
+
+<div class="screen" id="entryScreen">
+  <button class="nav-btn" onclick="showScreen('calendarScreen')">← Back to Days</button>
+  
+  <div class="entry-card">
+    <div class="daily-fact-box">
+        <div id="dailyFact" class="fact-text">Fetching a golden whisper...</div>
+    </div>
+
+    <h2 id="dayTitle" style="font-weight: 300; font-size: 2.2rem; color: #7d7db3; text-align:center;"></h2>
+    <p class="sparkle-divider">‧₊˚ ☁️⋅♡🪐༘⋆</p>
+    
+    <div class="input-group">
+      <label>Daily Affirmation</label>
+      <textarea id="affirmation" placeholder="I am becoming..."></textarea>
+      <span class="voice-btn" onclick="startVoice('affirmation')">🎤</span>
+    </div>
+
+    <div class="input-group">
+      <label>Grateful for...</label>
+      <textarea id="gratitude" placeholder="Small magic..."></textarea>
+      <span class="voice-btn" onclick="startVoice('gratitude')">🎤</span>
+    </div>
+
+    <div class="input-group">
+      <label>What made today special?</label>
+      <textarea id="special" placeholder="Golden moment..."></textarea>
+      <span class="voice-btn" onclick="startVoice('special')">🎤</span>
+    </div>
+
+    <div class="input-group">
+      <label>Gentle improvements</label>
+      <textarea id="improve" placeholder="Tomorrow I will try..."></textarea>
+      <span class="voice-btn" onclick="startVoice('improve')">🎤</span>
+    </div>
+
+    <div class="input-group">
+      <label>Capture the Light 𖦹</label>
+      <input type="file" id="mediaUpload" accept="image/*,video/*" onchange="previewMedia(this)" style="margin-top:15px; display:block;">
+      <div style="margin-top:20px; text-align:center;">
+          <img id="imagePreview" style="max-width:200px; border-radius:20px; display:none;">
+          <video id="videoPreview" style="max-width:200px; border-radius:20px; display:none;" controls></video>
+          <p id="removeBtn" style="color:#ffb3ba; cursor:pointer; text-decoration:underline; display:none;" onclick="deleteMedia()">Remove Memory</p>
+      </div>
+    </div>
+
+    <button class="nav-btn save-btn" onclick="saveEntry()">Seal this Day ✨</button>
+    <p class="sparkle-divider">𖦹 ☼ ⋆｡˚⋆ฺ ♡</p>
+  </div>
+</div>
+
+<script>
+  const pinterestQuotes = [
+    "How life feels when it's golden hour and summer. ✨",
+    "You know what's underrated? People you haven't met yet, places yet to visit, and memories to love. 🪐",
+    "I love education, I love being good at things, I love the burn of achievement. 📚",
+    "Stop being a prisoner of your past. Become the architect of your future. ⋆˙⟡",
+    "Let it go. There are better things ahead than any we leave behind. ♡",
+    "You are worthy of the life you are manifesting. ☕",
+    "The universe is conspiring in your favor today. ☼",
+    "Romanticize your life until it feels like a movie set. 𖦹",
+    "Sunflowers face each other on cloudy days to share energy. 🌻",
+    "Otters hold hands when they sleep so they don't drift apart. 🦦",
+    "You are a mosaic of everyone you've ever loved and every place you've ever been.",
+    "Be gentle with yourself; you are a child of the universe, no less than the trees and the stars."
+  ];
+
+  let journalData = JSON.parse(localStorage.getItem('myCelestialJournalData')) || {};
+  let currentMonth = "", currentDay = "", tempMedia = "", tempType = "";
+
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const monthsList = document.getElementById('monthsList');
+
+  months.forEach(m => {
+    const b = document.createElement('div'); b.className = 'month-bubble'; b.innerText = m;
+    b.onclick = () => openCalendar(m); monthsList.appendChild(b);
+  });
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(id === 'entryScreen') {
+        const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+        document.getElementById('dailyFact').innerText = pinterestQuotes[dayOfYear % pinterestQuotes.length];
+    }
+  }
+
+  function openCalendar(m) {
+    currentMonth = m; document.getElementById('monthTitle').innerText = m;
+    const cal = document.getElementById('calendar'); cal.innerHTML = "";
+    for(let i=1; i<=31; i++) {
+      const d = document.createElement('div'); d.className = 'day'; d.innerHTML = `<span>${i}</span>`;
+      const id = `${m}-${i}`;
+      if (journalData[id]?.media && journalData[id].mediaType.startsWith('image')) {
+        d.style.backgroundImage = `url(${journalData[id].media})`;
+      }
+      d.onclick = () => { currentDay = i; loadEntry(m, i); showScreen('entryScreen'); };
+      cal.appendChild(d);
+    }
+    showScreen('calendarScreen');
+  }
+
+  function previewMedia(input) {
+    const file = input.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => { tempMedia = e.target.result; tempType = file.type; displayPreviews(); };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function displayPreviews() {
+    const img = document.getElementById('imagePreview'), vid = document.getElementById('videoPreview'), btn = document.getElementById('removeBtn');
+    img.style.display = vid.style.display = 'none';
+    if (tempMedia) {
+        if (tempType.startsWith('image')) { img.src = tempMedia; img.style.display = 'block'; }
+        else { vid.src = tempMedia; vid.style.display = 'block'; }
+        btn.style.display = 'block';
+    } else { btn.style.display = 'none'; }
+  }
+
+  function deleteMedia() { tempMedia = ""; tempType = ""; document.getElementById('mediaUpload').value = ""; displayPreviews(); }
+
+  function saveEntry() {
+    journalData[`${currentMonth}-${currentDay}`] = {
+      affirmation: document.getElementById('affirmation').value,
+      gratitude: document.getElementById('gratitude').value,
+      special: document.getElementById('special').value,
+      improve: document.getElementById('improve').value,
+      media: tempMedia, mediaType: tempType
+    };
+    localStorage.setItem('myCelestialJournalData', JSON.stringify(journalData));
+    openCalendar(currentMonth); alert("Day Sealed in the Stars. ✨");
+  }
+
+  function loadEntry(m, i) {
+    const data = journalData[`${m}-${i}`] || {};
+    document.getElementById('dayTitle').innerText = `${m} ${i}`;
+    document.getElementById('affirmation').value = data.affirmation || "";
+    document.getElementById('gratitude').value = data.gratitude || "";
+    document.getElementById('special').value = data.special || "";
+    document.getElementById('improve').value = data.improve || "";
+    tempMedia = data.media || ""; tempType = data.mediaType || "";
+    displayPreviews();
+  }
+
+  function startVoice(id) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return alert("Your browser doesn't support celestial whispers yet!");
+    const rec = new SpeechRecognition();
+    rec.onresult = (e) => document.getElementById(id).value += e.results[0][0].transcript;
+    rec.start();
+  }
+</script>
+</body>
+</html>
